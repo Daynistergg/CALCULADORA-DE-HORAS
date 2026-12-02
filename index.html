@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Horas Trabalhadas — 2026 | Daynister</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --weekend-bg: #f8fafc;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 0;
+    }
+
+    /* Abas dos meses */
+    .tabs-wrapper {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.28);
+    }
+
+    .tab-btn.annual-tab.active {
+      background: #0f172a;
+      border-color: #0f172a;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .tab-btn.active .dot { background: #86efac; }
+
+    /* Barra de configuração do mês */
+    .config-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .config-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.83rem;
+    }
+
+    .config-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .config-item label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .config-item input {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.83rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .config-item input[type="number"] { width: 64px; }
+
+    /* Cards KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pos { color: var(--success); }
+    .neg { color: var(--danger); }
+    .neu { color: var(--primary); }
+    .purp { color: var(--purple); }
+
+    /* Tabela */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 8px;
+      border-bottom: 2px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    tr.weekend {
+      background: #f8fafc;
+      color: var(--text-muted);
+    }
+
+    tr.holiday {
+      background: #faf5ff;
+    }
+
+    tr:hover td {
+      background: #f1f5f9;
+    }
+
+    td.day-col {
+      text-align: left;
+      padding-left: 12px;
+      font-weight: 600;
+    }
+
+    .weekday-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 4px;
+      text-transform: capitalize;
+    }
+
+    input.time-in {
+      width: 82px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      text-align: center;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input.time-in:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+
+    input.obs-in {
+      width: 150px;
+      padding: 4px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    select.type-sel {
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .badge-50 { background: var(--success-bg); color: var(--success); }
+    .badge-falta { background: var(--danger-bg); color: var(--danger); }
+    .badge-100 { background: var(--purple-bg); color: var(--purple); }
+    .badge-empty { color: #94a3b8; }
+
+    /* Quadro Resumo Inferior */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-box h3 {
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+
+    .summary-row strong { font-variant-numeric: tabular-nums; }
+
+    .clickable-row { cursor: pointer; }
+    .clickable-row:hover td { background: var(--primary-soft) !important; }
+
+    @media (max-width: 768px) {
+      .container { padding: 12px; }
+      input.time-in { width: 72px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Controle de Horas Trabalhadas — 2026</h1>
+      <p>Daynister • Janeiro a Dezembro + Consolidado Anual (Cálculo Automático de Jornada, Tolerância e Banco)</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-light" onclick="exportBackup()">Exportar JSON</button>
+      <button class="btn-light" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      <button class="btn-light" onclick="resetToExcelDefaults()">Restaurar Planilha Original</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs-wrapper" id="tabsBar"></div>
+  <div id="mainContent"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'daynister_controle_horas_2026_v1';
+
+const MONTHS_META = [
+  { name: 'Janeiro',   month: 1,  days: 31, std: ['07:30', '11:30', '13:30', '17:30'], tol: 10 },
+  { name: 'Fevereiro', month: 2,  days: 28, std: ['07:30', '11:30', '13:30', '17:30'], tol: 10 },
+  { name: 'Março',     month: 3,  days: 31, std: ['07:30', '11:30', '13:30', '17:30'], tol: 10 },
+  { name: 'Abril',     month: 4,  days: 30, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Maio',      month: 5,  days: 31, std: ['07:00', '11:00', '13:00', '17:00'], tol: 9  },
+  { name: 'Junho',     month: 6,  days: 30, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Julho',     month: 7,  days: 31, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Agosto',    month: 8,  days: 31, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Setembro',  month: 9,  days: 30, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Outubro',   month: 10, days: 31, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Novembro',  month: 11, days: 30, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 },
+  { name: 'Dezembro',  month: 12, days: 31, std: ['07:00', '11:00', '13:00', '17:00'], tol: 10 }
+];
+
+const WEEKDAYS_PT = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+
+// Dados pré-carregados da planilha [DAYNISTER] - Controle de Horas - 2026.xlsx
+const INITIAL_RECORDS = {
+  "Janeiro": [],
+  "Fevereiro": [],
+  "Março": [],
+  "Abril": [
+    [1,"06:58","11:04","12:59","17:13"],[2,"07:07","11:13","13:11","16:25"],[6,"","","13:39","17:54"],
+    [7,"07:10","11:12","13:17","17:25"],[8,"07:15","11:15","13:15","18:00"],[9,"07:12","11:52","13:04","17:58"],
+    [10,"06:59","11:38","13:01","17:42"],[13,"07:08","11:15","12:58","17:19"],[14,"06:59","11:00","12:53","17:37"],
+    [15,"07:01","11:04","12:55","17:24"],[16,"07:03","11:11","12:54","17:01"],[17,"07:00","11:03","12:53","17:04"],
+    [20,"07:02","11:00","12:56","17:01"],[22,"07:08","11:02","13:02","17:10"],[23,"07:05","11:26","11:56","17:17"],
+    [24,"06:58","11:09","13:04","16:25"],[27,"07:15","11:00","13:40","17:25"],[28,"07:01","11:17","12:45","17:06"],
+    [29,"06:47","11:10","12:38","17:24"],[30,"06:51","11:06","11:15","14:36"]
+  ],
+  "Maio": [
+    [4,"12:54","17:05:39","",""],[5,"08:02","11:22:30","13:02","18:15:07"],[6,"07:06","11:12","13:32","17:38"],
+    [7,"06:58","11:13","13:05","17:23"],[8,"07:06","11:17","13:01","17:08"],[12,"07:03","11:44","12:53","17:21"],
+    [13,"06:47","11:09","12:51","17:39"],[14,"06:52","11:47","12:58","17:05"],[15,"07:05","11:08","12:49","16:46"],
+    [16,"07:14","14:26","",""],[18,"07:04","17:20","",""],[19,"07:05","17:37","",""],
+    [20,"06:57","17:03","",""],[21,"07:14","11:05","12:56","17:11"],[22,"07:20","11:10","12:55","17:10"],
+    [23,"07:28","13:13","",""],[25,"07:08","17:11","",""],[26,"07:09","17:08","",""],
+    [27,"07:17","17:06","",""],[28,"06:53","11:07","13:08","17:12"],[29,"07:05","11:03","",""]
+  ],
+  "Junho": [
+    [1,"06:58","11:18","13:06","16:44"],[2,"07:00","11:00","13:30","17:10"],[3,"06:54","11:08","13:10","17:04"],
+    [10,"07:16","11:04","13:07","17:10"],[11,"07:05","17:14","",""],[12,"07:10","11:18:07","11:48:43","16:23"],
+    [15,"06:41","11:01:23","11:31:40","17:55"],[16,"06:48","11:14:13","11:45:04","17:10"],
+    [17,"06:45","11:04:42","11:53:47","17:18"],[18,"06:48","11:01","12:41:47","17:19"],
+    [19,"06:53","11:14","12:56","17:04"],[20,"07:32","13:01","",""],[22,"06:38","11:07","13:05","17:06"],
+    [23,"06:47","11:14","12:05","17:22"],[24,"07:01","11:20:42","12:02:06","17:09"],
+    [25,"06:50","11:05","12:59","17:06"],[26,"06:54","11:11","13:05","13:38"],
+    [29,"07:05","11:08","",""],[30,"06:57","11:05","12:58","17:03"]
+  ],
+  "Julho": [
+    [1,"06:55","11:03","12:58","17:11"],[2,"06:47","11:06","13:03","17:10"],[3,"07:00","11:00","12:59","17:02"],
+    [6,"07:03","11:06","13:07","17:07"],[7,"07:03","10:51","13:01","17:09"],[8,"07:10","11:03","12:57","17:09"],
+    [9,"06:57","11:03","13:02","17:04"],[10,"07:00","11:04","13:04","17:03"],[13,"06:52","11:03","13:00","17:01"],
+    [14,"07:05","11:03","12:59","17:09"],[15,"07:03","11:03","12:58","17:07"],[16,"07:10","","","17:05"],
+    [17,"06:53","","","17:30"],[18,"08:11","","","10:13"],[20,"06:57","11:40","13:02","17:14"],
+    [21,"06:54","11:06","13:03","17:06"],[22,"06:56","11:02","13:04","17:03"],[23,"07:06","11:05","13:10","17:05"],
+    [24,"07:07","11:02","13:00","17:04"],[27,"07:02","11:02","13:10","17:02"],[28,"07:01","11:05","13:07","17:18"],
+    [29,"06:57","11:02","13:07","16:11"],[30,"07:00","11:02","13:11","17:02"],[31,"07:04","11:02","13:14","15:00"]
+  ],
+  "Agosto": [
+    [3,"06:59","11:08","13:08","17:05"],[4,"07:06","11:08","12:56","17:05"],[5,"07:07","11:03","13:05","17:03"],
+    [6,"07:00","11:02","12:56","17:05"],[7,"06:58","11:04","13:00","17:00"],[10,"07:01","11:03","12:58","17:10"],
+    [11,"07:06","11:02","13:09","17:03"],[12,"06:52","11:07","13:04","17:05"],[13,"07:05","11:00","13:00","17:10"],
+    [14,"06:58","11:00","13:00","17:12"],[17,"07:01","11:07","13:00","17:05"],[18,"07:09","11:15","13:00","16:48"],
+    [19,"07:00","11:00","13:00","17:00"],[20,"07:00","11:00","13:00","17:00"],[21,"07:00","11:00","13:00","17:00"],
+    [24,"07:04","11:10","13:07","17:03"],[25,"06:42","11:00","13:00","17:22"],[26,"07:01","11:00","13:00","17:09"],
+    [27,"07:07","11:08","13:15","16:31"],[31,"07:49","11:12","13:05","17:03"]
+  ],
+  "Setembro": [
+    [1,"07:03","11:04","13:11","17:08"],[2,"07:06","11:05","13:08","17:04"],[3,"07:02","11:06","12:13","17:06"],
+    [4,"07:03","11:07","12:55","17:04"],[8,"07:03","11:15","13:01","17:04"],[9,"06:59","11:07","13:00","17:02"],
+    [10,"06:55","11:13","13:04","17:06"],[11,"07:08","11:04","13:06","17:07"],[14,"07:04","","","17:06"],
+    [15,"07:05","11:04","13:01","17:16"],[16,"07:05","11:07","13:00","17:04"],[17,"07:05","11:05","13:06","17:08"],
+    [18,"06:54","","","17:06"],[21,"06:56","11:05","13:03","17:03"],[22,"07:01","11:02","13:09","17:08"],
+    [23,"07:03","","","17:06"],[28,"06:59","11:05","13:09","17:10"],[29,"07:05","","","16:23"],
+    [30,"07:02","11:04","13:01","17:02"]
+  ],
+  "Outubro": [
+    [1,"07:05","11:03","12:59","17:05"],[2,"07:03","11:04","",""],[5,"07:08","11:04","13:07","17:04"],
+    [6,"07:07","11:04","13:06","17:04"],[7,"07:06","11:05","13:02","17:06"],[8,"07:13","11:10","13:00","17:03"],
+    [9,"07:10","11:25","13:01","17:04"],[13,"07:06","11:06","13:03","17:09"],[14,"07:09","17:00","",""],
+    [15,"07:02","17:10","",""],[16,"07:05","17:07","",""],[19,"06:58","11:04","12:58","17:05"],
+    [20,"07:00","17:07","",""],[21,"06:54","11:02","12:52","17:03"],[22,"07:03","17:03","",""],
+    [23,"07:17","17:05","",""],[26,"07:07","11:02","12:56","17:05"],[27,"07:13","11:05","12:49","16:43"],
+    [28,"07:14","11:04","13:00","17:05"],[29,"07:13","11:07","13:24","15:05"]
+  ],
+  "Novembro": [],
+  "Dezembro": []
+};
+
+let activeTab = 'Outubro';
+let appState = loadState();
+
+function buildDefaultState() {
+  const state = {};
+  MONTHS_META.forEach(m => {
+    const recMap = {};
+    (INITIAL_RECORDS[m.name] || []).forEach(r => {
+      recMap[r[0]] = { e1: r[1] || '', s1: r[2] || '', e2: r[3] || '', s2: r[4] || '' };
+    });
+
+    const days = [];
+    for (let d = 1; d <= m.days; d++) {
+      const dt = new Date(2026, m.month - 1, d);
+      const wdIdx = dt.getDay();
+      const rec = recMap[d] || { e1: '', s1: '', e2: '', s2: '' };
+      days.push({
+        day: d,
+        weekday: WEEKDAYS_PT[wdIdx],
+        isWeekend: wdIdx === 0 || wdIdx === 6,
+        isHoliday: false,
+        e1: rec.e1,
+        s1: rec.s1,
+        e2: rec.e2,
+        s2: rec.s2,
+        obs: ''
+      });
+    }
+
+    state[m.name] = {
+      std: [...m.std],
+      tolerance: m.tol,
+      days
+    };
+  });
+  return state;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.Janeiro && parsed.Outubro) return parsed;
+    }
+  } catch (e) {}
+  return buildDefaultState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function parseSeconds(str) {
+  if (!str || typeof str !== 'string') return null;
+  const parts = str.trim().split(':').map(Number);
+  if (parts.length < 2 || parts.some(isNaN)) return null;
+  const h = parts[0] || 0;
+  const m = parts[1] || 0;
+  const s = parts[2] || 0;
+  return h * 3600 + m * 60 + s;
+}
+
+function formatDuration(sec, signed = false) {
+  if (sec === null || sec === undefined || isNaN(sec)) return '—';
+  const sign = sec < 0 ? '-' : (signed && sec > 0 ? '+' : '');
+  const abs = Math.abs(Math.round(sec));
+  const h = Math.floor(abs / 3600);
+  const m = Math.floor((abs % 3600) / 60);
+  const s = abs % 60;
+  const hh = String(h).padStart(2, '0');
+  const mm = String(m).padStart(2, '0');
+  if (s > 0) {
+    return `${sign}${hh}:${mm}:${String(s).padStart(2, '0')}`;
+  }
+  return `${sign}${hh}:${mm}`;
+}
+
+function computeRow(row, stdArr, tolMin) {
+  const e1 = parseSeconds(row.e1);
+  const s1 = parseSeconds(row.s1);
+  const e2 = parseSeconds(row.e2);
+  const s2 = parseSeconds(row.s2);
+
+  let workedSec = null;
+  const hasTurn1 = e1 !== null && s1 !== null && s1 >= e1;
+  const hasTurn2 = e2 !== null && s2 !== null && s2 >= e2;
+
+  if (hasTurn1 && hasTurn2) {
+    workedSec = (s1 - e1) + (s2 - e2);
+  } else if (hasTurn1 && e2 === null && s2 === null) {
+    // Jornada corrida registrada em E1 e S1 (ex: 07:09 às 17:00)
+    workedSec = s1 - e1;
+  } else if (e1 !== null && s1 === null && e2 === null && s2 !== null && s2 >= e1) {
+    // Jornada corrida registrada em E1 e S2 (ex: 07:10 às 17:05)
+    workedSec = s2 - e1;
+  } else if (!hasTurn1 && hasTurn2) {
+    // Apenas segundo turno
+    workedSec = s2 - e2;
+  }
+
+  if (workedSec === null) {
+    return {
+      workedSec: null,
+      extrasSec: null,
+      atrasosSec: null,
+      saldoTolSec: null,
+      diffMetaSec: null,
+      legenda: ''
+    };
+  }
+
+  const stdE1 = parseSeconds(stdArr[0]);
+  const stdS1 = parseSeconds(stdArr[1]);
+  const stdE2 = parseSeconds(stdArr[2]);
+  const stdS2 = parseSeconds(stdArr[3]);
+  const metaSec = ((stdS1 - stdE1) + (stdS2 - stdE2)) || 8 * 3600;
+  const tolSec = (Number(tolMin) || 0) * 60;
+
+  let extrasSec = 0;
+  let atrasosSec = 0;
+
+  if (hasTurn1 && hasTurn2) {
+    const diffs = [
+      stdE1 - e1,
+      s1 - stdS1,
+      stdE2 - e2,
+      s2 - stdS2
+    ];
+    diffs.forEach(d => {
+      if (d > tolSec) extrasSec += d;
+      else if (d < -tolSec) atrasosSec += d;
+    });
+  } else {
+    const d = workedSec - metaSec;
+    if (d > tolSec) extrasSec = d;
+    else if (d < -tolSec) atrasosSec = d;
+  }
+
+  const isSpecialDay = row.isWeekend || row.isHoliday;
+  const saldoTolSec = isSpecialDay ? workedSec : (extrasSec + atrasosSec);
+  const diffMetaSec = workedSec - metaSec;
+
+  let legenda = '';
+  if (isSpecialDay) {
+    legenda = '100%';
+  } else {
+    legenda = diffMetaSec >= 0 ? '50%' : 'H. FALTAS';
+  }
+
+  return {
+    workedSec,
+    extrasSec,
+    atrasosSec,
+    saldoTolSec,
+    diffMetaSec,
+    legenda
+  };
+}
+
+function computeMonthSummary(monthName) {
+  const mData = appState[monthName];
+  let totalWorkedSec = 0;
+  let totalSaldoTolSec = 0;
+  let faltasSec = 0;
+  let extra50Sec = 0;
+  let extra100Sec = 0;
+  let filledDays = 0;
+
+  mData.days.forEach(row => {
+    const calc = computeRow(row, mData.std, mData.tolerance);
+    if (calc.workedSec !== null) {
+      filledDays++;
+      totalWorkedSec += calc.workedSec;
+      totalSaldoTolSec += calc.saldoTolSec;
+      if (calc.legenda === '100%') {
+        extra100Sec += calc.workedSec;
+      } else if (calc.legenda === '50%') {
+        extra50Sec += calc.diffMetaSec;
+      } else if (calc.legenda === 'H. FALTAS') {
+        faltasSec += calc.diffMetaSec; // valor negativo
+      }
+    }
+  });
+
+  return {
+    filledDays,
+    totalWorkedSec,
+    totalSaldoTolSec,
+    faltasSec,
+    extra50Sec,
+    extra100Sec
+  };
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabsBar');
+  let html = '';
+
+  MONTHS_META.forEach(m => {
+    const sum = computeMonthSummary(m.name);
+    const hasData = sum.filledDays > 0;
+    const isActive = activeTab === m.name;
+    html += `
+      <button class="tab-btn ${isActive ? 'active' : ''}" onclick="switchTab('${m.name}')">
+        ${m.name}
+        ${hasData ? '<span class="dot" title="Mês com registros"></span>' : ''}
+      </button>
+    `;
+  });
+
+  html += `
+    <button class="tab-btn annual-tab ${activeTab === 'Consolidado' ? 'active' : ''}" onclick="switchTab('Consolidado')">
+      Consolidado 2026
+    </button>
+  `;
+
+  bar.innerHTML = html;
+}
+
+function switchTab(tabName) {
+  activeTab = tabName;
+  renderTabs();
+  renderMain();
+}
+
+function renderMain() {
+  if (activeTab === 'Consolidado') {
+    renderAnnualView();
+  } else {
+    renderMonthView(activeTab);
+  }
+}
+
+function renderMonthView(monthName) {
+  const mData = appState[monthName];
+  const sum = computeMonthSummary(monthName);
+
+  const saldoClass = sum.totalSaldoTolSec >= 0 ? 'pos' : 'neg';
+  const faltasClass = sum.faltasSec < 0 ? 'neg' : 'neu';
+
+  let rowsHtml = '';
+  mData.days.forEach((row, idx) => {
+    const calc = computeRow(row, mData.std, mData.tolerance);
+    const trClass = row.isHoliday ? 'holiday' : (row.isWeekend ? 'weekend' : '');
+
+    let badgeHtml = '<span class="badge-empty">—</span>';
+    if (calc.legenda === '50%') badgeHtml = '<span class="badge badge-50">50%</span>';
+    else if (calc.legenda === 'H. FALTAS') badgeHtml = '<span class="badge badge-falta">H. FALTAS</span>';
+    else if (calc.legenda === '100%') badgeHtml = '<span class="badge badge-100">100%</span>';
+
+    const saldoStr = calc.saldoTolSec !== null ? formatDuration(calc.saldoTolSec, true) : '—';
+    const saldoColor = calc.saldoTolSec > 0 ? 'pos' : (calc.saldoTolSec < 0 ? 'neg' : '');
+
+    const diffStr = calc.diffMetaSec !== null
+      ? (calc.legenda === '100%' ? formatDuration(calc.workedSec, true) : formatDuration(calc.diffMetaSec, true))
+      : '—';
+    const diffColor = calc.legenda === '100%' ? 'purp' : (calc.diffMetaSec > 0 ? 'pos' : (calc.diffMetaSec < 0 ? 'neg' : ''));
+
+    const dayTypeVal = row.isHoliday ? 'feriado' : (row.isWeekend ? 'fds' : 'util');
+
+    rowsHtml += `
+      <tr class="${trClass}">
+        <td class="day-col">
+          ${String(row.day).padStart(2, '0')}
+          <span class="weekday-tag">${row.weekday}</span>
+        </td>
+        <td>
+          <select class="type-sel" onchange="updateDayType('${monthName}', ${idx}, this.value)">
+            <option value="util" ${dayTypeVal === 'util' ? 'selected' : ''}>Dia Útil</option>
+            <option value="fds" ${dayTypeVal === 'fds' ? 'selected' : ''}>Sáb/Dom</option>
+            <option value="feriado" ${dayTypeVal === 'feriado' ? 'selected' : ''}>Feriado (100%)</option>
+          </select>
+        </td>
+        <td><input class="time-in" type="text" placeholder="00:00" value="${row.e1}" onchange="updateTime('${monthName}', ${idx}, 'e1', this.value)" /></td>
+        <td><input class="time-in" type="text" placeholder="00:00" value="${row.s1}" onchange="updateTime('${monthName}', ${idx}, 's1', this.value)" /></td>
+        <td><input class="time-in" type="text" placeholder="00:00" value="${row.e2}" onchange="updateTime('${monthName}', ${idx}, 'e2', this.value)" /></td>
+        <td><input class="time-in" type="text" placeholder="00:00" value="${row.s2}" onchange="updateTime('${monthName}', ${idx}, 's2', this.value)" /></td>
+        <td><strong>${formatDuration(calc.workedSec)}</strong></td>
+        <td class="${saldoColor}"><strong>${saldoStr}</strong></td>
+        <td>${badgeHtml}</td>
+        <td class="${diffColor}"><strong>${diffStr}</strong></td>
+        <td><input class="obs-in" type="text" placeholder="Anotação..." value="${row.obs || ''}" onchange="updateObs('${monthName}', ${idx}, this.value)" /></td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="config-bar">
+      <div class="config-group">
+        <strong style="color:var(--primary); font-size:0.95rem;">${monthName} / 2026</strong>
+        <div class="config-item">
+          <label>Turno 1:</label>
+          <input type="text" style="width:66px;text-align:center" value="${mData.std[0]}" onchange="updateStd('${monthName}', 0, this.value)" />
+          <span>às</span>
+          <input type="text" style="width:66px;text-align:center" value="${mData.std[1]}" onchange="updateStd('${monthName}', 1, this.value)" />
+        </div>
+        <div class="config-item">
+          <label>Turno 2:</label>
+          <input type="text" style="width:66px;text-align:center" value="${mData.std[2]}" onchange="updateStd('${monthName}', 2, this.value)" />
+          <span>às</span>
+          <input type="text" style="width:66px;text-align:center" value="${mData.std[3]}" onchange="updateStd('${monthName}', 3, this.value)" />
+        </div>
+        <div class="config-item">
+          <label>Tolerância (min):</label>
+          <input type="number" min="0" max="60" value="${mData.tolerance}" onchange="updateTol('${monthName}', this.value)" />
+        </div>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-muted);">
+        Dica: Para jornada corrida sem intervalo, preencha apenas <strong>Entrada 1</strong> e <strong>Saída 1</strong> (ou <strong>Saída 2</strong>).
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Horas Trabalhadas</div>
+        <div class="kpi-value neu">${formatDuration(sum.totalWorkedSec)}</div>
+        <div class="kpi-sub">${sum.filledDays} dia(s) registrado(s) em ${monthName}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saldo c/ Tolerância</div>
+        <div class="kpi-value ${saldoClass}">${formatDuration(sum.totalSaldoTolSec, true)}</div>
+        <div class="kpi-sub">Tolerância de ${mData.tolerance} min por batida</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Extras 50% (Dias Úteis)</div>
+        <div class="kpi-value pos">${formatDuration(sum.extra50Sec, true)}</div>
+        <div class="kpi-sub">Soma dos dias com saldo >= 08:00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">H. Faltas / Débito</div>
+        <div class="kpi-value ${faltasClass}">${formatDuration(sum.faltasSec, true)}</div>
+        <div class="kpi-sub">Soma dos dias úteis < 08:00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Extras 100% (FDS/Feriado)</div>
+        <div class="kpi-value purp">${formatDuration(sum.extra100Sec, true)}</div>
+        <div class="kpi-sub">Horas integrais em sáb/dom/feriado</div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left; padding-left:12px;">Dia</th>
+              <th>Tipo</th>
+              <th>Entrada 1</th>
+              <th>Saída 1</th>
+              <th>Entrada 2</th>
+              <th>Saída 2</th>
+              <th>Horas Trab.</th>
+              <th>Saldo (c/ Tol.)</th>
+              <th>Legenda</th>
+              <th>Dif. Meta / 100%</th>
+              <th>Observação</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-box">
+        <h3>Quadro Resumo — ${monthName} 2026 (Padrão Planilha)</h3>
+        <div class="summary-row">
+          <span>H. FALTAS (Dias úteis abaixo de 08:00)</span>
+          <strong class="neg">${formatDuration(sum.faltasSec, true)}</strong>
+        </div>
+        <div class="summary-row">
+          <span>50% (Excedente em dias úteis)</span>
+          <strong class="pos">${formatDuration(sum.extra50Sec, true)}</strong>
+        </div>
+        <div class="summary-row">
+          <span>100% (Sábados, Domingos e Feriados)</span>
+          <strong class="purp">${formatDuration(sum.extra100Sec, true)}</strong>
+        </div>
+        <div class="summary-row">
+          <span>TOTAL HORA TRABALHADA NO MÊS</span>
+          <strong class="neu">${formatDuration(sum.totalWorkedSec)}</strong>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <h3>Fechamento de Banco — ${monthName}</h3>
+        <div class="summary-row">
+          <span>Horas no mês (com tolerância de ${mData.tolerance} min)</span>
+          <strong class="${saldoClass}">${formatDuration(sum.totalSaldoTolSec, true)}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Saldo Líquido Bruto (50% + H. Faltas)</span>
+          <strong class="${(sum.extra50Sec + sum.faltasSec) >= 0 ? 'pos' : 'neg'}">
+            ${formatDuration(sum.extra50Sec + sum.faltasSec, true)}
+          </strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Geral de Extras (50% + 100%)</span>
+          <strong class="pos">${formatDuration(sum.extra50Sec + sum.extra100Sec, true)}</strong>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAnnualView() {
+  let yearWorked = 0;
+  let yearSaldoTol = 0;
+  let yearFaltas = 0;
+  let year50 = 0;
+  let year100 = 0;
+  let yearDays = 0;
+
+  let rowsHtml = '';
+  MONTHS_META.forEach(m => {
+    const s = computeMonthSummary(m.name);
+    yearWorked += s.totalWorkedSec;
+    yearSaldoTol += s.totalSaldoTolSec;
+    yearFaltas += s.faltasSec;
+    year50 += s.extra50Sec;
+    year100 += s.extra100Sec;
+    yearDays += s.filledDays;
+
+    const net = s.extra50Sec + s.faltasSec;
+    rowsHtml += `
+      <tr class="clickable-row" onclick="switchTab('${m.name}')">
+        <td class="day-col"><strong>${m.name}</strong></td>
+        <td>${s.filledDays}</td>
+        <td><strong>${formatDuration(s.totalWorkedSec)}</strong></td>
+        <td class="${s.totalSaldoTolSec >= 0 ? 'pos' : 'neg'}"><strong>${formatDuration(s.totalSaldoTolSec, true)}</strong></td>
+        <td class="neg">${formatDuration(s.faltasSec, true)}</td>
+        <td class="pos">${formatDuration(s.extra50Sec, true)}</td>
+        <td class="purp">${formatDuration(s.extra100Sec, true)}</td>
+        <td class="${net >= 0 ? 'pos' : 'neg'}"><strong>${formatDuration(net, true)}</strong></td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Trabalhado (2026)</div>
+        <div class="kpi-value neu">${formatDuration(yearWorked)}</div>
+        <div class="kpi-sub">${yearDays} dias registrados no ano</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saldo Anual (c/ Tolerância)</div>
+        <div class="kpi-value ${yearSaldoTol >= 0 ? 'pos' : 'neg'}">${formatDuration(yearSaldoTol, true)}</div>
+        <div class="kpi-sub">Acumulado Janeiro a Dezembro</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Extras 50%</div>
+        <div class="kpi-value pos">${formatDuration(year50, true)}</div>
+        <div class="kpi-sub">Dias úteis acima de 08:00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total H. Faltas</div>
+        <div class="kpi-value neg">${formatDuration(yearFaltas, true)}</div>
+        <div class="kpi-sub">Débitos em dias úteis</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Extras 100%</div>
+        <div class="kpi-value purp">${formatDuration(year100, true)}</div>
+        <div class="kpi-sub">Fins de semana e feriados</div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left; padding-left:12px;">Mês (Clique para abrir)</th>
+              <th>Dias Reg.</th>
+              <th>Horas Trabalhadas</th>
+              <th>Saldo c/ Tolerância</th>
+              <th>H. FALTAS</th>
+              <th>Extras 50%</th>
+              <th>Extras 100%</th>
+              <th>Saldo Bruto (50% + Faltas)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function normalizeTimeInput(val) {
+  const clean = val.trim();
+  if (!clean) return '';
+  // Aceita "0705" e converte para "07:05"
+  if (/^\d{4}$/.test(clean)) {
+    return `${clean.slice(0, 2)}:${clean.slice(2, 4)}`;
+  }
+  return clean;
+}
+
+function updateTime(monthName, dayIdx, field, value) {
+  appState[monthName].days[dayIdx][field] = normalizeTimeInput(value);
+  saveState();
+  renderTabs();
+  renderMonthView(monthName);
+}
+
+function updateDayType(monthName, dayIdx, typeVal) {
+  const row = appState[monthName].days[dayIdx];
+  row.isHoliday = (typeVal === 'feriado');
+  row.isWeekend = (typeVal === 'fds');
+  saveState();
+  renderMonthView(monthName);
+}
+
+function updateObs(monthName, dayIdx, val) {
+  appState[monthName].days[dayIdx].obs = val;
+  saveState();
+}
+
+function updateStd(monthName, idx, val) {
+  appState[monthName].std[idx] = normalizeTimeInput(val);
+  saveState();
+  renderMonthView(monthName);
+}
+
+function updateTol(monthName, val) {
+  appState[monthName].tolerance = Math.max(0, Number(val) || 0);
+  saveState();
+  renderMonthView(monthName);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'controle-horas-2026-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.Janeiro && parsed.Outubro) {
+        appState = parsed;
+        saveState();
+        renderTabs();
+        renderMain();
+        alert('Backup importado com sucesso!');
+      } else {
+        alert('Arquivo JSON inválido.');
+      }
+    } catch (err) {
+      alert('Erro ao ler o arquivo JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetToExcelDefaults() {
+  if (!confirm('Deseja restaurar todos os meses para os dados originais da planilha?')) return;
+  appState = buildDefaultState();
+  saveState();
+  renderTabs();
+  renderMain();
+}
+
+renderTabs();
+renderMain();
+</script>
+</body>
+</html>
