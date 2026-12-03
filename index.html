@@ -419,7 +419,7 @@
       <button class="btn-light" onclick="exportBackup()">Exportar JSON</button>
       <button class="btn-light" onclick="document.getElementById('importFile').click()">Importar JSON</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-      <button class="btn-light" onclick="resetToExcelDefaults()">Restaurar Planilha Original</button>
+      <button class="btn-light" onclick="zerarTodosMeses()">Zerar Todos os Meses</button>
     </div>
   </div>
 </header>
@@ -430,7 +430,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'daynister_controle_horas_2026_v1';
+const STORAGE_KEY = 'daynister_controle_horas_2026_zerado_v1';
 
 const MONTHS_META = [
   { name: 'Janeiro',   month: 1,  days: 31, std: ['07:30', '11:30', '13:30', '17:30'], tol: 10 },
@@ -449,81 +449,23 @@ const MONTHS_META = [
 
 const WEEKDAYS_PT = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
-// Dados pré-carregados da planilha [DAYNISTER] - Controle de Horas - 2026.xlsx
+// Todos os meses iniciam zerados
 const INITIAL_RECORDS = {
   "Janeiro": [],
   "Fevereiro": [],
   "Março": [],
-  "Abril": [
-    [1,"06:58","11:04","12:59","17:13"],[2,"07:07","11:13","13:11","16:25"],[6,"","","13:39","17:54"],
-    [7,"07:10","11:12","13:17","17:25"],[8,"07:15","11:15","13:15","18:00"],[9,"07:12","11:52","13:04","17:58"],
-    [10,"06:59","11:38","13:01","17:42"],[13,"07:08","11:15","12:58","17:19"],[14,"06:59","11:00","12:53","17:37"],
-    [15,"07:01","11:04","12:55","17:24"],[16,"07:03","11:11","12:54","17:01"],[17,"07:00","11:03","12:53","17:04"],
-    [20,"07:02","11:00","12:56","17:01"],[22,"07:08","11:02","13:02","17:10"],[23,"07:05","11:26","11:56","17:17"],
-    [24,"06:58","11:09","13:04","16:25"],[27,"07:15","11:00","13:40","17:25"],[28,"07:01","11:17","12:45","17:06"],
-    [29,"06:47","11:10","12:38","17:24"],[30,"06:51","11:06","11:15","14:36"]
-  ],
-  "Maio": [
-    [4,"12:54","17:05:39","",""],[5,"08:02","11:22:30","13:02","18:15:07"],[6,"07:06","11:12","13:32","17:38"],
-    [7,"06:58","11:13","13:05","17:23"],[8,"07:06","11:17","13:01","17:08"],[12,"07:03","11:44","12:53","17:21"],
-    [13,"06:47","11:09","12:51","17:39"],[14,"06:52","11:47","12:58","17:05"],[15,"07:05","11:08","12:49","16:46"],
-    [16,"07:14","14:26","",""],[18,"07:04","17:20","",""],[19,"07:05","17:37","",""],
-    [20,"06:57","17:03","",""],[21,"07:14","11:05","12:56","17:11"],[22,"07:20","11:10","12:55","17:10"],
-    [23,"07:28","13:13","",""],[25,"07:08","17:11","",""],[26,"07:09","17:08","",""],
-    [27,"07:17","17:06","",""],[28,"06:53","11:07","13:08","17:12"],[29,"07:05","11:03","",""]
-  ],
-  "Junho": [
-    [1,"06:58","11:18","13:06","16:44"],[2,"07:00","11:00","13:30","17:10"],[3,"06:54","11:08","13:10","17:04"],
-    [10,"07:16","11:04","13:07","17:10"],[11,"07:05","17:14","",""],[12,"07:10","11:18:07","11:48:43","16:23"],
-    [15,"06:41","11:01:23","11:31:40","17:55"],[16,"06:48","11:14:13","11:45:04","17:10"],
-    [17,"06:45","11:04:42","11:53:47","17:18"],[18,"06:48","11:01","12:41:47","17:19"],
-    [19,"06:53","11:14","12:56","17:04"],[20,"07:32","13:01","",""],[22,"06:38","11:07","13:05","17:06"],
-    [23,"06:47","11:14","12:05","17:22"],[24,"07:01","11:20:42","12:02:06","17:09"],
-    [25,"06:50","11:05","12:59","17:06"],[26,"06:54","11:11","13:05","13:38"],
-    [29,"07:05","11:08","",""],[30,"06:57","11:05","12:58","17:03"]
-  ],
-  "Julho": [
-    [1,"06:55","11:03","12:58","17:11"],[2,"06:47","11:06","13:03","17:10"],[3,"07:00","11:00","12:59","17:02"],
-    [6,"07:03","11:06","13:07","17:07"],[7,"07:03","10:51","13:01","17:09"],[8,"07:10","11:03","12:57","17:09"],
-    [9,"06:57","11:03","13:02","17:04"],[10,"07:00","11:04","13:04","17:03"],[13,"06:52","11:03","13:00","17:01"],
-    [14,"07:05","11:03","12:59","17:09"],[15,"07:03","11:03","12:58","17:07"],[16,"07:10","","","17:05"],
-    [17,"06:53","","","17:30"],[18,"08:11","","","10:13"],[20,"06:57","11:40","13:02","17:14"],
-    [21,"06:54","11:06","13:03","17:06"],[22,"06:56","11:02","13:04","17:03"],[23,"07:06","11:05","13:10","17:05"],
-    [24,"07:07","11:02","13:00","17:04"],[27,"07:02","11:02","13:10","17:02"],[28,"07:01","11:05","13:07","17:18"],
-    [29,"06:57","11:02","13:07","16:11"],[30,"07:00","11:02","13:11","17:02"],[31,"07:04","11:02","13:14","15:00"]
-  ],
-  "Agosto": [
-    [3,"06:59","11:08","13:08","17:05"],[4,"07:06","11:08","12:56","17:05"],[5,"07:07","11:03","13:05","17:03"],
-    [6,"07:00","11:02","12:56","17:05"],[7,"06:58","11:04","13:00","17:00"],[10,"07:01","11:03","12:58","17:10"],
-    [11,"07:06","11:02","13:09","17:03"],[12,"06:52","11:07","13:04","17:05"],[13,"07:05","11:00","13:00","17:10"],
-    [14,"06:58","11:00","13:00","17:12"],[17,"07:01","11:07","13:00","17:05"],[18,"07:09","11:15","13:00","16:48"],
-    [19,"07:00","11:00","13:00","17:00"],[20,"07:00","11:00","13:00","17:00"],[21,"07:00","11:00","13:00","17:00"],
-    [24,"07:04","11:10","13:07","17:03"],[25,"06:42","11:00","13:00","17:22"],[26,"07:01","11:00","13:00","17:09"],
-    [27,"07:07","11:08","13:15","16:31"],[31,"07:49","11:12","13:05","17:03"]
-  ],
-  "Setembro": [
-    [1,"07:03","11:04","13:11","17:08"],[2,"07:06","11:05","13:08","17:04"],[3,"07:02","11:06","12:13","17:06"],
-    [4,"07:03","11:07","12:55","17:04"],[8,"07:03","11:15","13:01","17:04"],[9,"06:59","11:07","13:00","17:02"],
-    [10,"06:55","11:13","13:04","17:06"],[11,"07:08","11:04","13:06","17:07"],[14,"07:04","","","17:06"],
-    [15,"07:05","11:04","13:01","17:16"],[16,"07:05","11:07","13:00","17:04"],[17,"07:05","11:05","13:06","17:08"],
-    [18,"06:54","","","17:06"],[21,"06:56","11:05","13:03","17:03"],[22,"07:01","11:02","13:09","17:08"],
-    [23,"07:03","","","17:06"],[28,"06:59","11:05","13:09","17:10"],[29,"07:05","","","16:23"],
-    [30,"07:02","11:04","13:01","17:02"]
-  ],
-  "Outubro": [
-    [1,"07:05","11:03","12:59","17:05"],[2,"07:03","11:04","",""],[5,"07:08","11:04","13:07","17:04"],
-    [6,"07:07","11:04","13:06","17:04"],[7,"07:06","11:05","13:02","17:06"],[8,"07:13","11:10","13:00","17:03"],
-    [9,"07:10","11:25","13:01","17:04"],[13,"07:06","11:06","13:03","17:09"],[14,"07:09","17:00","",""],
-    [15,"07:02","17:10","",""],[16,"07:05","17:07","",""],[19,"06:58","11:04","12:58","17:05"],
-    [20,"07:00","17:07","",""],[21,"06:54","11:02","12:52","17:03"],[22,"07:03","17:03","",""],
-    [23,"07:17","17:05","",""],[26,"07:07","11:02","12:56","17:05"],[27,"07:13","11:05","12:49","16:43"],
-    [28,"07:14","11:04","13:00","17:05"],[29,"07:13","11:07","13:24","15:05"]
-  ],
+  "Abril": [],
+  "Maio": [],
+  "Junho": [],
+  "Julho": [],
+  "Agosto": [],
+  "Setembro": [],
+  "Outubro": [],
   "Novembro": [],
   "Dezembro": []
 };
 
-let activeTab = 'Outubro';
+let activeTab = 'Janeiro';
 let appState = loadState();
 
 function buildDefaultState() {
@@ -589,7 +531,7 @@ function parseSeconds(str) {
 }
 
 function formatDuration(sec, signed = false) {
-  if (sec === null || sec === undefined || isNaN(sec)) return '—';
+  if (sec === null || sec === undefined || isNaN(sec)) return '00:00';
   const sign = sec < 0 ? '-' : (signed && sec > 0 ? '+' : '');
   const abs = Math.abs(Math.round(sec));
   const h = Math.floor(abs / 3600);
@@ -616,13 +558,10 @@ function computeRow(row, stdArr, tolMin) {
   if (hasTurn1 && hasTurn2) {
     workedSec = (s1 - e1) + (s2 - e2);
   } else if (hasTurn1 && e2 === null && s2 === null) {
-    // Jornada corrida registrada em E1 e S1 (ex: 07:09 às 17:00)
     workedSec = s1 - e1;
   } else if (e1 !== null && s1 === null && e2 === null && s2 !== null && s2 >= e1) {
-    // Jornada corrida registrada em E1 e S2 (ex: 07:10 às 17:05)
     workedSec = s2 - e1;
   } else if (!hasTurn1 && hasTurn2) {
-    // Apenas segundo turno
     workedSec = s2 - e2;
   }
 
@@ -705,7 +644,7 @@ function computeMonthSummary(monthName) {
       } else if (calc.legenda === '50%') {
         extra50Sec += calc.diffMetaSec;
       } else if (calc.legenda === 'H. FALTAS') {
-        faltasSec += calc.diffMetaSec; // valor negativo
+        faltasSec += calc.diffMetaSec;
       }
     }
   });
@@ -776,12 +715,12 @@ function renderMonthView(monthName) {
     else if (calc.legenda === 'H. FALTAS') badgeHtml = '<span class="badge badge-falta">H. FALTAS</span>';
     else if (calc.legenda === '100%') badgeHtml = '<span class="badge badge-100">100%</span>';
 
-    const saldoStr = calc.saldoTolSec !== null ? formatDuration(calc.saldoTolSec, true) : '—';
+    const saldoStr = calc.saldoTolSec !== null ? formatDuration(calc.saldoTolSec, true) : '00:00';
     const saldoColor = calc.saldoTolSec > 0 ? 'pos' : (calc.saldoTolSec < 0 ? 'neg' : '');
 
     const diffStr = calc.diffMetaSec !== null
       ? (calc.legenda === '100%' ? formatDuration(calc.workedSec, true) : formatDuration(calc.diffMetaSec, true))
-      : '—';
+      : '00:00';
     const diffColor = calc.legenda === '100%' ? 'purp' : (calc.diffMetaSec > 0 ? 'pos' : (calc.diffMetaSec < 0 ? 'neg' : ''));
 
     const dayTypeVal = row.isHoliday ? 'feriado' : (row.isWeekend ? 'fds' : 'util');
@@ -803,7 +742,7 @@ function renderMonthView(monthName) {
         <td><input class="time-in" type="text" placeholder="00:00" value="${row.s1}" onchange="updateTime('${monthName}', ${idx}, 's1', this.value)" /></td>
         <td><input class="time-in" type="text" placeholder="00:00" value="${row.e2}" onchange="updateTime('${monthName}', ${idx}, 'e2', this.value)" /></td>
         <td><input class="time-in" type="text" placeholder="00:00" value="${row.s2}" onchange="updateTime('${monthName}', ${idx}, 's2', this.value)" /></td>
-        <td><strong>${formatDuration(calc.workedSec)}</strong></td>
+        <td><strong>${calc.workedSec !== null ? formatDuration(calc.workedSec) : '00:00'}</strong></td>
         <td class="${saldoColor}"><strong>${saldoStr}</strong></td>
         <td>${badgeHtml}</td>
         <td class="${diffColor}"><strong>${diffStr}</strong></td>
@@ -852,12 +791,12 @@ function renderMonthView(monthName) {
       <div class="kpi-card">
         <div class="kpi-label">Extras 50% (Dias Úteis)</div>
         <div class="kpi-value pos">${formatDuration(sum.extra50Sec, true)}</div>
-        <div class="kpi-sub">Soma dos dias com saldo >= 08:00</div>
+        <div class="kpi-sub">Soma dos dias com saldo >= meta</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">H. Faltas / Débito</div>
         <div class="kpi-value ${faltasClass}">${formatDuration(sum.faltasSec, true)}</div>
-        <div class="kpi-sub">Soma dos dias úteis < 08:00</div>
+        <div class="kpi-sub">Soma dos dias úteis abaixo da meta</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Extras 100% (FDS/Feriado)</div>
@@ -893,9 +832,9 @@ function renderMonthView(monthName) {
 
     <div class="summary-grid">
       <div class="summary-box">
-        <h3>Quadro Resumo — ${monthName} 2026 (Padrão Planilha)</h3>
+        <h3>Quadro Resumo — ${monthName} 2026</h3>
         <div class="summary-row">
-          <span>H. FALTAS (Dias úteis abaixo de 08:00)</span>
+          <span>H. FALTAS (Dias úteis abaixo da meta)</span>
           <strong class="neg">${formatDuration(sum.faltasSec, true)}</strong>
         </div>
         <div class="summary-row">
@@ -981,7 +920,7 @@ function renderAnnualView() {
       <div class="kpi-card">
         <div class="kpi-label">Total Extras 50%</div>
         <div class="kpi-value pos">${formatDuration(year50, true)}</div>
-        <div class="kpi-sub">Dias úteis acima de 08:00</div>
+        <div class="kpi-sub">Dias úteis acima da meta</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Total H. Faltas</div>
@@ -1022,7 +961,6 @@ function renderAnnualView() {
 function normalizeTimeInput(val) {
   const clean = val.trim();
   if (!clean) return '';
-  // Aceita "0705" e converte para "07:05"
   if (/^\d{4}$/.test(clean)) {
     return `${clean.slice(0, 2)}:${clean.slice(2, 4)}`;
   }
@@ -1094,8 +1032,8 @@ function importBackup(event) {
   reader.readAsText(file);
 }
 
-function resetToExcelDefaults() {
-  if (!confirm('Deseja restaurar todos os meses para os dados originais da planilha?')) return;
+function zerarTodosMeses() {
+  if (!confirm('Deseja zerar todos os registros de horas de todos os meses (Janeiro a Dezembro)?')) return;
   appState = buildDefaultState();
   saveState();
   renderTabs();
